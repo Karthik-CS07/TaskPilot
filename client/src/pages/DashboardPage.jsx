@@ -295,7 +295,7 @@ function DashboardPage() {
           </div>
         </section>
 
-        {/* AI Insight Card (honest placeholder) */}
+        {/* AI Insight Card */}
         <section className="flex flex-col justify-between rounded-2xl border border-[#E7E9F0] bg-white p-6 shadow-2xs">
           <div>
             <div className="flex items-center justify-between gap-2">
@@ -303,17 +303,17 @@ function DashboardPage() {
                 <Bot className="h-5 w-5" aria-hidden="true" />
               </div>
               <span className="rounded-full border border-[#6257E8]/25 bg-[#6257E8]/8 px-2.5 py-0.5 text-[11px] font-semibold text-[#6257E8]">
-                Phase 6 Pending
+                Gemini AI
               </span>
             </div>
 
             <h2 className="mt-4 text-base font-semibold text-[#171923]">
-              AI Productivity Insight
+              AI Productivity Assistant
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[#737987]">
-              Gemini AI integration is not connected yet. Once enabled in the next
-              phase, this panel will analyze your active workload and suggest smart
-              task priorities and schedule adjustments.
+              Break down complex goals into subtasks, get AI priority
+              recommendations, or generate a time-boxed daily work plan from your
+              pending tasks.
             </p>
 
             <div className="mt-4 rounded-xl border border-[#E7E9F0] bg-[#F7F8FC] p-3.5 text-xs text-[#737987]">
