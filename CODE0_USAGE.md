@@ -1,126 +1,122 @@
-# CodeZero Usage Documentation — TaskPilot AI
+# CodeZero Usage Documentation
 
 ## Introduction
 
-**TaskPilot AI** is a full-stack MERN productivity and task management platform built with React, Vite, Tailwind CSS, Node.js, Express, MongoDB, Mongoose, and the Google Gemini API. As the codebase grew across multiple development phases—covering authentication, project and task REST APIs, a multi-page SaaS frontend, and Gemini AI integration—I wanted a structured way to review the entire system from end to end without making unintended edits.
-
-I used **CodeZero** inside VS Code in read-only exploration mode (`asks first`) to inspect the repository, verify how modules depend on one another, trace backend APIs and Mongoose schemas, and review changes across Git branches.
-
----
+TaskPilot AI is a full-stack MERN task and productivity platform built with React, Vite, Tailwind CSS, Node.js, Express, MongoDB, Mongoose, and the Google Gemini API. After implementing authentication, project and task REST APIs, a multi-page frontend, and Gemini AI integration, I used CodeZero in Visual Studio Code in read-only mode to inspect the repository, review module coupling, and verify backend APIs and Mongoose schemas without editing any files.
 
 ## Tools Used
 
-- **CodeZero (VS Code Extension):** Used for repository indexing, architecture Q&A in the `Chat` tab (`Code-Zero` agent), Git branch management and diff comparison in the `Git Tree` / `Compare` views, and module relationship visualization in the `Graph` view.
-- **Visual Studio Code:** Primary IDE where TaskPilot AI (`Karthik-CS07/taskpilot`) was opened and analyzed.
-- **Git & GitHub (`main` and `AI_Feature` branches):** Used to organize feature development and inspect branch-level changes inside CodeZero.
+- CodeZero (VS Code Extension): Used in read-only chat mode along with the Git Tree, Compare, and Graph views.
+- Visual Studio Code: Primary IDE used to open and inspect the project.
+- Git and GitHub: Used with the main and AI_Feature branches to track development and inspect diffs inside CodeZero.
 
----
+## Repository Exploration
 
-## Supporting Evidence: Repository Connection, Branch Comparison, and Dependency Graph
+Before running targeted code reviews, I connected the local TaskPilot AI repository inside CodeZero so it could index the files and show branch history and module dependencies.
 
-Before diving into targeted code reviews, I connected my local TaskPilot AI repository in CodeZero so it could index the workspace and map out its Git history and module structure.
+- Repository connection: CodeZero indexed 105 files in the taskpilot repository and displayed both local and remote branches (main and AI_Feature) with commits 29a6e0c on main and 55b7a96 on AI_Feature.
+- Branch comparison: Using the Compare view between main and AI_Feature (1 commit, 11 files under GeminiAI_Feature / 55b7a96), I reviewed the 11 frontend and backend files added or updated for Gemini AI integration.
+- Module dependency graph: Using the Graph view grouped by folders, I inspected the separation between frontend folders (pages, services, tasks, projects, dashboard, hooks, context, layouts) and backend folders (services, models, controllers, utils, validators, middleware, routes). The client/src/pages node showed 12 symbols with 12 incoming and 92 outgoing references.
 
-### Repository Connection and Git Tree
+## Code0 Development Activities
 
-CodeZero indexed 105 files in the `taskpilot` workspace and displayed both local and remote branches (`main` and `AI_Feature`) along with the commit history (`29a6e0c` on `main` and `55b7a96` on `AI_Feature`).
+### Activity 1: MERN Architecture Analysis
 
-![CodeZero Repository Connection and Git Tree](screenshots/Code0_Repository.png)
+Objective
 
-### Branch Comparison (`main` vs. `AI_Feature`)
+Understand the three-tier MERN architecture, the separation between client and server, frontend-to-backend communication, authentication, MongoDB connectivity, and how Gemini AI fits into the system.
 
-Using CodeZero's **Compare** view, I compared the `main` base branch against the `AI_Feature` target branch (`1 commit, 11 files` under commit `GeminiAI_Feature` / `55b7a96`). This gave me a clear summary of every frontend and backend file added or updated for Gemini AI integration (`GeneratedSubtaskCard.jsx`, `AIAssistantPage.jsx`, `DashboardPage.jsx`, `aiService.js` on the client; `app.js`, `aiController.js`, `aiRoutes.js`, `aiService.js`, `aiValidator.js`, `package.json`, and `package-lock.json` on the server).
+Work Performed
 
-![CodeZero Branch Comparison between main and AI_Feature](screenshots/Code0_BranchComparison.png)
+In the CodeZero Chat tab, I asked CodeZero to analyze the TaskPilot AI architecture using only the actual repository files without modifying any code. CodeZero inspected entry points, configuration files, and core modules before generating a summary.
 
-### Module Dependency Graph
+Observations and Learnings
 
-Using CodeZero's **Graph** view grouped by folders, I visualized the separation between the frontend modules (`client/src/pages`, `src/services`, `tasks`, `projects`, `dashboard`, `hooks`, `context`, `layouts`) and backend modules (`server/services`, `models`, `controllers`, `server/utils`, `validators`, `middleware`, `routes`). Inspecting the `client/src/pages` node showed 12 symbols with 12 incoming and 92 outgoing references, showing how page components connect to UI components, hooks, and API services.
+- The application separates concerns across a React and Vite frontend (client), an Express REST API (server), MongoDB/Mongoose persistence, and server-side Gemini endpoints.
+- Both apps can start from the root through scripts/dev.mjs, while server/server.js connects to MongoDB before starting the Express app in server/app.js.
+- On the client, App.jsx handles routing across pages under client/src/pages, supported by AuthContext.jsx, ProtectedRoute, GuestRoute, and Axios services.
+- Authentication uses HTTP-only JWT cookies (taskpilot_token) across authController.js, cookies.js, jwt.js, authMiddleware.js, and User.js (bcrypt with 12 salt rounds), with AuthContext calling /auth/me on startup.
+- Project, task, comment, activity, notification, and AI routes return a success/message/data payload (while auth routes return status: success), and errors pass to a centralized error handler in server/app.js.
 
-![CodeZero Module Dependency Graph](screenshots/Code0_dependencyGraph.png)
+Screenshot Reference
 
----
+[Screenshots/Code0_Activity1.png](Screenshots/Code0_Activity1.png)
 
-## Activities Performed
+### Activity 2: Backend REST API Review
 
-### 1. Understanding the Project Architecture
+Objective
 
-#### What I Wanted to Understand
-I wanted a high-level yet concrete overview of how TaskPilot AI is structured as a MERN application—specifically the separation between `client/` and `server/`, how the React frontend communicates with the Express backend, how authentication and MongoDB connectivity are wired, and how the Gemini AI integration fits into the architecture.
+Review the implemented Express routes, controllers, middleware, and validators to inspect endpoint coverage, HTTP methods, request validation, authentication and authorization checks, and error handling.
 
-#### How I Used CodeZero
-In the CodeZero **Chat** tab, I asked CodeZero to analyze the TaskPilot AI architecture using only the actual repository files and without modifying any code. CodeZero searched and read the project entry points, configuration files, and core modules before generating a structured breakdown.
+Work Performed
 
-#### What I Learned from Its Analysis
-- **Three-Tier MERN + AI Architecture:** TaskPilot AI is organized into a React/Vite single-page application (`client/`), a Node.js/Express REST API (`server/`), MongoDB/Mongoose persistence, and server-side Gemini AI endpoints.
-- **Startup & Entry Points:** Both applications can be launched from the root via `scripts/dev.mjs`, while the backend initializes MongoDB before starting the HTTP listener through `server/server.js` and `server/app.js`.
-- **Frontend Structure:** `client/src/App.jsx` handles routing across screens under `client/src/pages/`, backed by `AuthContext.jsx`, `ProtectedRoute`, `GuestRoute`, and Axios service modules.
-- **Authentication Flow:** Authentication relies on HTTP-only JWT cookies (`taskpilot_token`) managed across `server/controllers/authController.js`, `server/utils/cookies.js`, `server/utils/jwt.js`, `server/middleware/authMiddleware.js`, and `server/models/User.js` (using bcrypt with 12 salt rounds). On the client, `AuthContext.jsx` calls `/auth/me` on startup to restore session state while `ProtectedRoute` and `GuestRoute` guard navigation.
-- **Response & Error Flow:** Newer API endpoints (projects, tasks, comments, activity, notifications, and AI) return a `{ success, message, data }` shape (while auth endpoints return `{ status: 'success', ... }`), and errors flow through the centralized Express error handler in `server/app.js`.
+I asked CodeZero in the Chat tab to inspect the Express routes, controllers, middleware, and validators without modifying files and to cite real file paths and line references.
 
-#### How It Helped Me Understand or Review My Project
-Seeing the end-to-end flow traced to actual file paths helped me see how concerns are separated across frontend pages/services and backend routes/controllers/services, and how JWT verification and Gemini API calls are kept on the server.
+Observations and Learnings
 
-![CodeZero Activity 1 - Project Architecture Analysis](screenshots/Code0_Activity1.png)
+- CodeZero scanned server/app.js (lines 26 to 32) and the route modules, identifying 29 REST endpoints across seven mount points: /api/health (1), /api/auth (5), /api/projects (6), /api/tasks (10 total: 8 task endpoints and 2 comment endpoints), /api/activity (1), /api/notifications (2), and /api/ai (4).
+- Request payloads pass through validator modules before reaching controllers.
+- Private routes enforce JWT verification through the protect middleware, and centralized error middleware handles malformed JSON, Mongoose errors, operational ApiError responses, and fallback server errors.
+- Listing all endpoints in one view made it easy to separate public routes (/api/health, /api/auth/register, /api/auth/login, /api/auth/logout) from authenticated routes.
 
----
+Screenshot Reference
 
-### 2. Reviewing Backend REST APIs
+[Screenshots/Code0_Activity2.png](Screenshots/Code0_Activity2.png)
 
-#### What I Wanted to Understand
-I wanted to audit all implemented Express routes, controllers, middleware, and validators to verify endpoint coverage, HTTP methods, request validation rules, authentication and authorization enforcement, response consistency, and potential error-handling or security gaps.
+### Activity 3: MongoDB Schema and Database Design Review
 
-#### How I Used CodeZero
-I prompted CodeZero in the **Chat** tab to inspect the actual Express routes, controllers, middleware, and validators without editing any files, and to cite real file names and line evidence from the codebase.
+Objective
 
-#### What I Learned from Its Analysis
-- **Complete Endpoint Inventory:** CodeZero scanned `server/app.js` (lines 26–32) and the route files, identifying **29 REST endpoints across seven mount points**: `/api/health` (1 endpoint), `/api/auth` (5 endpoints), `/api/projects` (6 endpoints), `/api/tasks` (10 endpoints: 8 task endpoints plus 2 nested comment endpoints), `/api/activity` (1 endpoint), `/api/notifications` (2 endpoints), and `/api/ai` (4 endpoints).
-- **Validation & Security Layers:** Requests pass through dedicated validator modules before reaching controllers, private routes use JWT verification middleware (`protect`), and centralized error handling formats error responses in one place.
+Review all Mongoose models in server/models, including schema fields, data types, validation rules, indexes, ObjectId references, and project ownership and membership checks.
 
-#### How It Helped Me Understand or Review My Project
-Reviewing the endpoint breakdown alongside the route files made it easier to trace which routes are public (`/api/health`, `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`) versus protected by authentication middleware, and how validators sit ahead of controllers.
+Work Performed
 
-![CodeZero Activity 2 - Backend REST API Review](screenshots/Code0_Activity2.png)
+In the CodeZero Chat tab, I prompted CodeZero to inspect the Mongoose schemas and database query and permission logic without modifying files.
 
----
+Observations and Learnings
 
-### 3. Reviewing the MongoDB Database Design
+- Persistence is normalized across six Mongoose models: User, Project, Task, Comment, ActivityLog, and Notification.
+- server/models/User.js defines name (required, 2 to 80 chars), email (required, unique, lowercase, regex-validated), password (required, min 6 chars, excluded by default via select false), avatar, role (user, teamAdmin, teamMember, default user), timestamps, a bcrypt pre-save hook (12 salt rounds), and comparePassword().
+- server/models/Project.js defines name (required, up to 120 chars), description (up to 2,000 chars), owner (User ObjectId), members (User ObjectId array), status (active, completed, archived), and startDate and deadline fields.
+- Tracing schemas alongside service queries clarified how ObjectId references connect projects, tasks, comments, activity logs, and notifications, and how owner and members fields control project access.
 
-#### What I Wanted to Understand
-I wanted to verify the full Mongoose data model design across `server/models/`—including schema fields, data types, validation rules, indexes, `ObjectId` references, and how ownership and project-member permissions are enforced across collections.
+Screenshot Reference
 
-#### How I Used CodeZero
-In the CodeZero **Chat** tab, I asked CodeZero to inspect all Mongoose schemas and database-related query/permission logic without modifying files, focusing on model relationships, validation, indexes, and potential design improvements.
-
-#### What I Learned from Its Analysis
-- **Normalized Six-Collection Design:** Persistence is structured across six Mongoose models (`User`, `Project`, `Task`, `Comment`, `ActivityLog`, and `Notification`).
-- **User Model (`server/models/User.js`):** Defines `name` (required, trimmed, 2–80 characters), `email` (required, unique, lowercase, trimmed, regex-validated), `password` (required, minimum 6 characters, excluded from default queries via `select: false`), `avatar` (optional URL string), `role` (`user`, `teamAdmin`, `teamMember`, defaulting to `user`), and automatic `createdAt`/`updatedAt` timestamps, along with a bcrypt pre-save hook (12 salt rounds) and `comparePassword()`.
-- **Project Model (`server/models/Project.js`):** Defines `name` (required, up to 120 characters), `description` (optional, up to 2,000 characters), `owner` (required `User` `ObjectId`), `members` (array of `User` `ObjectId`s), `status` (`active`, `completed`, `archived`), and timeline dates (`startDate`, `deadline`).
-- **Cross-Model Relationships & Permissions:** CodeZero traced how `ObjectId` references link users, projects, tasks, comments, activity logs, and notifications, and how ownership and project-member checks are enforced in application queries and services.
-
-#### How It Helped Me Understand or Review My Project
-Reviewing the schemas alongside the permission and query logic helped me check how relationships are structured with `ObjectId` references, how password hashes are excluded by default with `select: false`, and how authorization checks use the `owner` and `members` fields defined in the models.
-
-![CodeZero Activity 3 - MongoDB Database Design Review](screenshots/Code0_Activity3.png)
-
----
+[Screenshots/Code0_Activity3.png](Screenshots/Code0_Activity3.png)
 
 ## Key Learnings
 
-1. **Clear Architectural Boundaries:** Separating `routes/`, `validators/`, `controllers/`, `services/`, and `models/` on the backend—and `pages/`, `components/`, `context/`, `hooks/`, and `services/` on the frontend—makes tracing features straightforward.
-2. **Evidence-Based Code Reviews:** Asking CodeZero to cite exact file paths and avoid modifying files made it useful as a read-only architecture and code review aid.
-3. **Visualizing Coupling Early:** Using the Dependency Graph and Branch Comparison views made it easy to see which modules carry high fan-out (such as `client/src/pages`) and inspect the 11 files changed on the `AI_Feature` branch.
-4. **Data & Security Patterns:** Tracing schemas alongside middleware highlighted how HTTP-only JWT cookies (`taskpilot_token`), `select: false` password protection, `ObjectId` references, and project-scoped authorization work together across the codebase.
+1. Separating the backend into routes, validators, controllers, services, and models—and the frontend into pages, components, context, hooks, and services—keeps the codebase readable and modular.
+2. Prompting CodeZero to cite repository files without editing code makes it effective for read-only architecture, API, and schema reviews.
+3. The Dependency Graph and Branch Comparison views make module coupling and feature-branch diffs (AI_Feature) easy to inspect.
+4. Reviewing models together with middleware highlights how HTTP-only cookies, select false password protection, ObjectId references, and project-scoped authorization work together.
 
----
+## How Code0 Supported Development
 
-## How CodeZero Helped in the Project
+- Provided concise summaries of how the React frontend, Express API, MongoDB models, and Gemini AI service connect after multi-phase implementation.
+- Compiled endpoint and schema inventories directly from repository files without manual file-by-file lookup.
+- Provided clear Git branch visibility and diff tracking inside VS Code.
 
-- **Faster Navigation Across My Own Codebase:** After building TaskPilot AI across multiple phases, CodeZero helped me quickly review how the frontend and backend layers connect.
-- **Structured Review of APIs and Schemas:** Instead of manually opening every route, validator, and model file one by one, I could ask CodeZero to summarize endpoints, validation rules, and schema fields with references to repository files.
-- **Git Visibility:** Having repository indexing, branch comparison, and dependency visualization inside VS Code made it easier to review the scope of the `AI_Feature` branch.
+## Screenshot Evidence
 
----
+Repository Connection and Git Tree
+![Repository Connection](Screenshots/Code0_Repository.png)
+
+Branch Comparison (main vs AI_Feature)
+![Branch Comparison](Screenshots/Code0_BranchComparison.png)
+
+Module Dependency Graph
+![Dependency Graph](Screenshots/Code0_dependencyGraph.png)
+
+Activity 1: MERN Architecture Analysis
+![Activity 1](Screenshots/Code0_Activity1.png)
+
+Activity 2: Backend REST API Review
+![Activity 2](Screenshots/Code0_Activity2.png)
+
+Activity 3: MongoDB Schema and Database Design Review
+![Activity 3](Screenshots/Code0_Activity3.png)
 
 ## Conclusion
 
-Using CodeZero in VS Code provided a clean, structured way to review TaskPilot AI's MERN architecture, list its 29 backend REST endpoints across seven mount points, inspect its six Mongoose models and permission boundaries, and visually review module dependencies and branch changes. Every review activity was conducted in read-only mode, leaving the application source code untouched while giving me a clearer overview of how the project is organized.
+Using CodeZero in VS Code enabled a structured, read-only review of TaskPilot AI's architecture, 29 backend REST endpoints across seven mount points, six Mongoose models, and AI_Feature branch changes. All application source code remained untouched while producing a clear overview of the system.
