@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import activityRoutes from './routes/activityRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
@@ -28,6 +29,7 @@ app.use('/api/projects', projectRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/activity', activityRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Fallback for unmatched routes
 app.use((req, res) => {
